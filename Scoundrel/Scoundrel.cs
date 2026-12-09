@@ -9,7 +9,7 @@ public class Scoundrel()
 
     private int               pos = 0;
     private Card?          weapon = null;
-    private int     weaponMaxKill = 0;
+    private Card?  weaponLastKill = null;
     private bool      weaponDrawn = true;
     private bool  runAwayAvalible = true;
 
@@ -33,9 +33,9 @@ public class Scoundrel()
     {
         switch(card.Type) {
             case CardType.Monster:
-                if(weaponDrawn && weaponMaxKill >= card.Strength) {
+                if(IsWeaponDrawn()) {
                     Hp -= Math.Max(0, card.Strength - (weapon?.Strength ?? 0));
-                    weaponMaxKill = card.Strength;
+                    weaponLastKill = card;
                 } else {
                     Hp -= card.Strength;
                 }
@@ -47,7 +47,7 @@ public class Scoundrel()
                 break;
             case CardType.Weapon:
                 weapon = card;
-                weaponMaxKill = int.MaxValue;
+                weaponLastKill = null;
                 break;
         }
     }
@@ -77,31 +77,37 @@ public class Scoundrel()
         else
             Console.WriteLine("");
     }
+    public bool IsWeaponDrawn()
+    {
+        Card? c = GetCardAt?.Invoke(pos);
+
+        if(!weaponDrawn)                            return false;
+        if(weapon is null)                          return false;
+        if(c?.Type != CardType.Monster)             return true;
+        if(weaponLastKill is null)                  return true;
+        if(c?.Strength > weaponLastKill?.Strength)  return false;
+        return true;
+    }
     public void DisplayPlayer()
     {
         Console.WriteLine("");
         (int X, int Y) = Console.GetCursorPosition();
-        var isWeaponDrawn = weaponDrawn;
-        isWeaponDrawn    &= weapon is not null;
-        isWeaponDrawn    &= (GetCardAt?.Invoke(pos)?.Type != CardType.Monster)
-                            | (weaponMaxKill >= (GetCardAt?.Invoke(pos)?.Strength ?? 0));
-        Display.Scoundrel(Hp, isWeaponDrawn, X + 16 + pos * 16, Y);
+        Display.Scoundrel(Hp, IsWeaponDrawn(), X + 16 + pos * 16, Y);
 
-        if(weaponDrawn) Console.ForegroundColor = ConsoleColor.White;
-        else             Console.ForegroundColor = ConsoleColor.DarkGray;
+        Display.Card(weaponLastKill, X, Y - 2);
+        Display.Card(weapon, X, Y);
 
         if(weapon is Card c) {
-            foreach(var line in c.Art.Split("\r\n")) {
-                Console.SetCursorPosition(X, Y++);
-                Console.Write(line);
-            }
-            if(weaponMaxKill != int.MaxValue) {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.SetCursorPosition(X, Y++);
-                Console.Write($"│          {weaponMaxKill, 2}  │");
-                Console.SetCursorPosition(X, Y++);
-                Console.Write("╰──────────────╯");
-            }
+            //Display.Card(weaponLastKill, X, Y - 2);
+            //Display.Card(weapon, X, Y);
+            
+            //if(weaponDrawn) Console.ForegroundColor = ConsoleColor.White;
+            //else             Console.ForegroundColor = ConsoleColor.DarkGray;
+            
+            //foreach(var line in c.Art.Split("\r\n")) {
+            //    Console.SetCursorPosition(X, Y++);
+            //    Console.Write(line);
+            //}
         }
     }
 }

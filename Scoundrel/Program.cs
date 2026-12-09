@@ -1,4 +1,7 @@
+using System.Text;
+
 {
+    Console.OutputEncoding = Encoding.UTF8;
     var logger = new Logger();
     bool run = true;
     while(run) {
@@ -47,8 +50,8 @@ public class Game {
         if(!debug) Console.Clear();
         if(OperatingSystem.IsWindows())
         {
-            if(!debug) Console.SetWindowSize(97, 34);
-            if(!debug) Console.SetBufferSize(97, 34);
+            if(!debug) Console.SetWindowSize(97, 32);
+            if(!debug) Console.SetBufferSize(97, 32);
         }
     }
 
@@ -69,7 +72,7 @@ public class Game {
             if(!debug) Console.Clear();
             (int X, int Y) = Console.GetCursorPosition();
             Display();
-            Console.SetCursorPosition(X, Y + 27);
+            Console.SetCursorPosition(X, Y + 25);
             switch(e.Message)
             {
                 case "Victory!":
