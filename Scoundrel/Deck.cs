@@ -1,5 +1,6 @@
 public class Deck
 {
+    public int Score { private set; get; } = 0;
     private Queue<Card> cards = new();
 
     public Deck(int? seed = null, int size = 1)
@@ -21,6 +22,10 @@ public class Deck
             if((ret.Type == CardType.Potion | ret.Type == CardType.Weapon)
                 & (ret.Strength > 10)) continue;
             
+            if(ret.Type == CardType.Monster) {
+                Score -= ret.Strength;
+            }
+
             cards.Enqueue(ret);
         }
     }

@@ -3,10 +3,12 @@
     public delegate void CardEffectHandler(Card card);
     public event CardEffectHandler? CardEffect;
     public event Action? NextRoom;
+    
+    public int Score { private set; get; } = deck.Score;
 
-    Card?[] slots  = {null, null, null, null};
+    private Card?[] slots = {null, null, null, null};
 
-    public Card? CardAt(int pos)
+    public Card? GetCardAt(int pos)
     {
         return slots[pos];
     }
@@ -20,17 +22,13 @@
         }
     }
 
-    public int GetMonsterStrength(int pos) {
-        if(slots[pos] is Card c)
-            if(c.Type == CardType.Monster)
-                return c.Strength;
-        return 0;
-    }
-
     public void OnInteract(int pos)
     {
-        if(slots[pos] is Card card)
+        if(slots[pos] is Card card) {
+            if(card.Type == CardType.Monster)
+                Score += card.Strength;
             CardEffect?.Invoke(card);
+        }
         slots[pos] = null;
 
         if(slots.Count(x => x is not null) <= 1)

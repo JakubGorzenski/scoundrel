@@ -1,11 +1,13 @@
-public class Scoundrel(Dungeon d)
+public class Scoundrel()
 {
     public delegate void InteractionHandler(int pos);
     public event InteractionHandler? Interaction;
-    public Func<int, int>? GetMonsterStrength;
+    public Func<int, Card?>? GetCardAt;
+    public event Action? RunAway;
+
+    public int Hp { private set; get; } = 20;
 
     private int               pos = 0;
-    private int                hp = 20;
     private Card?          weapon = null;
     private int     weaponMaxKill = 0;
     private bool      weaponDrawn = true;
@@ -14,11 +16,11 @@ public class Scoundrel(Dungeon d)
     public void OnKeyPress(ConsoleKey CK)
     {
         switch(CK) {
-            case ConsoleKey.LeftArrow:  pos = Math.Clamp(pos - 1, 0, 3);                               break;
-            case ConsoleKey.RightArrow: pos = Math.Clamp(pos + 1, 0, 3);                               break;
-            case ConsoleKey.Enter:      Interaction?.Invoke(pos);                                      break;
-            case ConsoleKey.Spacebar:   weaponDrawn = !weaponDrawn;                                    break;
-            case ConsoleKey.Backspace:  if(runAwayAvalible) { runAwayAvalible = false; d.RunAway(); }  break;
+            case ConsoleKey.LeftArrow:  pos = Math.Clamp(pos - 1, 0, 3);                                    break;
+            case ConsoleKey.RightArrow: pos = Math.Clamp(pos + 1, 0, 3);                                    break;
+            case ConsoleKey.Enter:      Interaction?.Invoke(pos);                                           break;
+            case ConsoleKey.Spacebar:   weaponDrawn = !weaponDrawn;                                         break;
+            case ConsoleKey.Backspace:  if(runAwayAvalible) { runAwayAvalible = false; RunAway?.Invoke(); } break;
         }
     }
 
@@ -32,16 +34,16 @@ public class Scoundrel(Dungeon d)
         switch(card.Type) {
             case CardType.Monster:
                 if(weaponDrawn && weaponMaxKill >= card.Strength) {
-                    hp -= Math.Max(0, card.Strength - (weapon?.Strength ?? 0));
+                    Hp -= Math.Max(0, card.Strength - (weapon?.Strength ?? 0));
                     weaponMaxKill = card.Strength;
                 } else {
-                    hp -= card.Strength;
+                    Hp -= card.Strength;
                 }
-                if(hp <= 0)
+                if(Hp <= 0)
                     throw new Exception("Defeat!");
                 break;
             case CardType.Potion:
-                hp = Math.Min(hp + card.Strength, 20);
+                Hp = Math.Min(Hp + card.Strength, 20);
                 break;
             case CardType.Weapon:
                 weapon = card;
@@ -55,7 +57,7 @@ public class Scoundrel(Dungeon d)
         Console.ForegroundColor = ConsoleColor.White;
         Console.WriteLine(" Arrow Keys To Move.");
 
-        switch(d.CardAt(pos)?.Type) {   //  TODO: change to something else!
+        switch(GetCardAt?.Invoke(pos)?.Type) {   //  TODO: change to something else!
             case CardType.Monster: Console.WriteLine(" Enter To Attack A Monster."); break;
             case CardType.Potion:  Console.WriteLine(" Enter To Heal Yourseld.");    break;
             case CardType.Weapon:  Console.WriteLine(" Enter To Take A Weapon.");    break;
@@ -79,7 +81,11 @@ public class Scoundrel(Dungeon d)
     {
         Console.WriteLine("");
         (int X, int Y) = Console.GetCursorPosition();
-        Display.Scoundrel(hp, weapon is not null & weaponDrawn & weaponMaxKill >= (GetMonsterStrength?.Invoke(pos) ?? 0), X + 16 + pos * 16, Y);
+        var isWeaponDrawn = weaponDrawn;
+        isWeaponDrawn    &= weapon is not null;
+        isWeaponDrawn    &= (GetCardAt?.Invoke(pos)?.Type != CardType.Monster)
+                            | (weaponMaxKill >= (GetCardAt?.Invoke(pos)?.Strength ?? 0));
+        Display.Scoundrel(Hp, isWeaponDrawn, X + 16 + pos * 16, Y);
 
         if(weaponDrawn) Console.ForegroundColor = ConsoleColor.White;
         else             Console.ForegroundColor = ConsoleColor.DarkGray;
