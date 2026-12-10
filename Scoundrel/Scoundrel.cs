@@ -57,7 +57,7 @@ public class Scoundrel()
         Console.ForegroundColor = ConsoleColor.White;
         Console.WriteLine(" Arrow Keys To Move.");
 
-        switch(GetCardAt?.Invoke(pos)?.Type) {   //  TODO: change to something else!
+        switch(GetCardAt?.Invoke(pos)?.Type) {
             case CardType.Monster: Console.WriteLine(" Enter To Attack A Monster."); break;
             case CardType.Potion:  Console.WriteLine(" Enter To Heal Yourseld.");    break;
             case CardType.Weapon:  Console.WriteLine(" Enter To Take A Weapon.");    break;
@@ -96,18 +96,5 @@ public class Scoundrel()
 
         Display.Card(weaponLastKill, X, Y - 2);
         Display.Card(weapon, X, Y);
-
-        if(weapon is Card c) {
-            //Display.Card(weaponLastKill, X, Y - 2);
-            //Display.Card(weapon, X, Y);
-            
-            //if(weaponDrawn) Console.ForegroundColor = ConsoleColor.White;
-            //else             Console.ForegroundColor = ConsoleColor.DarkGray;
-            
-            //foreach(var line in c.Art.Split("\r\n")) {
-            //    Console.SetCursorPosition(X, Y++);
-            //    Console.Write(line);
-            //}
-        }
     }
 }

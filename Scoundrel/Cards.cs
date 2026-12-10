@@ -115,7 +115,7 @@ public readonly struct Card(int id)
 
     private static string[] AllCardArt { get; } = 
 [
-// Monster — IDs 0–25
+// MonsterA
 """
 ╭──────────────╮
 │ Rat        2 │
@@ -272,6 +272,7 @@ public readonly struct Card(int id)
 │              │
 ╰──────────────╯
 """,
+//  MonstersB
 """
 ╭──────────────╮
 │ Harpy      2 │
@@ -428,8 +429,7 @@ public readonly struct Card(int id)
 │              │
 ╰──────────────╯
 """,
-
-// Potion — IDs 26–38
+// Potion
 """
 ╭──────────────╮
 │ Sip        2 │
@@ -542,8 +542,7 @@ public readonly struct Card(int id)
 "", // 36: strength 12
 "", // 37: strength 13
 "", // 38: strength 14
-
-// Weapon — IDs 39–51
+// Weapon
 """
 ╭──────────────╮
 │ Dagger     2 │
