@@ -9,7 +9,7 @@ using System.Text;
             new Deck(),
             logger
         );
-        run = game.run();
+        run = game.Run();
     }
 }
 
@@ -47,7 +47,12 @@ public class Game {
         s.GetCardAt    = d.GetCardAt;
 
         d.DrawCards();
+        ResetConsole();
+    }
 
+    public void ResetConsole()
+    {
+        Console.Title = "Scoundrel - by Jakub Gorzeński";
         Console.CursorVisible = false;
         if(!debug) Console.Clear();
         if(OperatingSystem.IsWindows())
@@ -57,12 +62,13 @@ public class Game {
         }
     }
 
-    public bool run()
+    public bool Run()
     {
         try
         {
             while(true)
             {
+                ResetConsole();
                 Display();
                 ConsoleKey CK = Console.ReadKey(true).Key;
                 if(CK == ConsoleKey.Escape) return false;
