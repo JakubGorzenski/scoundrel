@@ -12,6 +12,10 @@ public class Logger {
     {
         File.AppendAllText("Log.txt", $"g> -- GameStart --\n");
     }
+    public void OnGameEnd(int score)
+    {
+        File.AppendAllText("Log.txt", $"g> -- End score:{score} --\n");
+    }
     public void OnKeyPress(ConsoleKey CK)
     {
         File.AppendAllText("Log.txt", $"g> KeyPress({CK})\n");

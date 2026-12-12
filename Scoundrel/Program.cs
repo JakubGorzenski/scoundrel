@@ -28,6 +28,8 @@ public class Game {
         s = new Scoundrel();
 
         if(logger is Logger l) {
+            l.OnGameStart();
+
             KeyPress      += l.OnKeyPress;
             d.CardEffect  += l.OnCardEffect;
             d.NextRoom    += l.OnNextRoom;
